@@ -6,7 +6,7 @@ import java.util.UUID;
 public final class Supplier {
 
     private final UUID id;
-    private final String name;
+    private String name;
     private String contactName;
     private String email;
     private String phoneNumber;
@@ -45,9 +45,23 @@ public final class Supplier {
         return active;
     }
 
+    /**
+     * Updates the editable supplier profile in one place so validation remains with the entity.
+     */
+    public void updateProfile(String name, String contactName, String email, String phoneNumber) {
+        this.name = requireText(name, "name");
+        this.contactName = requireText(contactName, "contactName");
+        this.email = requireText(email, "email");
+        this.phoneNumber = requireText(phoneNumber, "phoneNumber");
+    }
+
     public void updateContactDetails(String email, String phoneNumber) {
         this.email = requireText(email, "email");
         this.phoneNumber = requireText(phoneNumber, "phoneNumber");
+    }
+
+    public void activate() {
+        this.active = true;
     }
 
     public void deactivate() {
@@ -61,4 +75,3 @@ public final class Supplier {
         return value;
     }
 }
-

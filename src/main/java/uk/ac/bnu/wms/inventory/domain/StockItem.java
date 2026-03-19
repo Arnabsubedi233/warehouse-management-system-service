@@ -8,10 +8,10 @@ public final class StockItem {
 
     private final UUID id;
     private final String sku;
-    private final String name;
-    private final UUID supplierId;
-    private final BigDecimal unitCost;
-    private final int reorderThreshold;
+    private String name;
+    private UUID supplierId;
+    private BigDecimal unitCost;
+    private int reorderThreshold;
     private int quantityOnHand;
 
     public StockItem(
@@ -60,10 +60,26 @@ public final class StockItem {
         return reorderThreshold;
     }
 
+    /**
+     * Keeps the editable catalogue details together so callers do not bypass validation piecemeal.
+     */
+    public void updateCatalogDetails(String name, UUID supplierId, BigDecimal unitCost, int reorderThreshold) {
+        this.name = requireText(name, "name");
+        this.supplierId = Objects.requireNonNull(supplierId, "supplierId must not be null");
+        this.unitCost = Objects.requireNonNull(unitCost, "unitCost must not be null");
+        this.reorderThreshold = requireNonNegative(reorderThreshold, "reorderThreshold");
+    }
+
+    /**
+     * Applies a stock receipt as a domain operation rather than direct quantity mutation.
+     */
     public void receiveStock(int receivedQuantity) {
         quantityOnHand += requirePositive(receivedQuantity, "receivedQuantity");
     }
 
+    /**
+     * Centralises stock allocation rules so later order processing can reuse the same guard rails.
+     */
     public void allocateStock(int allocationQuantity) {
         int requestedQuantity = requirePositive(allocationQuantity, "allocationQuantity");
         if (requestedQuantity > quantityOnHand) {
@@ -103,4 +119,3 @@ public final class StockItem {
         return value;
     }
 }
-

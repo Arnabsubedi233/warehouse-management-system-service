@@ -1,7 +1,10 @@
 package uk.ac.bnu.wms.inventory.infrastructure;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
 import uk.ac.bnu.wms.inventory.domain.StockItem;
@@ -10,8 +13,10 @@ import uk.ac.bnu.wms.inventory.domain.StockItemRepository;
 @Repository
 public class InMemoryStockItemRepository implements StockItemRepository {
 
-    private final List<StockItem> stockItems = List.of(
-        new StockItem(
+    private final Map<UUID, StockItem> stockItems = new LinkedHashMap<>();
+
+    public InMemoryStockItemRepository() {
+        save(new StockItem(
             UUID.fromString("a46cb636-3d08-46d1-a2f6-e9cc90f2fb6c"),
             "BNU-BOLT-100",
             "Steel Bolts",
@@ -19,8 +24,8 @@ public class InMemoryStockItemRepository implements StockItemRepository {
             new BigDecimal("2.50"),
             18,
             20
-        ),
-        new StockItem(
+        ));
+        save(new StockItem(
             UUID.fromString("df98a7fa-6868-4f6a-9b82-cdfef5b24071"),
             "BNU-GLOVE-20",
             "Safety Gloves",
@@ -28,8 +33,8 @@ public class InMemoryStockItemRepository implements StockItemRepository {
             new BigDecimal("5.40"),
             72,
             30
-        ),
-        new StockItem(
+        ));
+        save(new StockItem(
             UUID.fromString("ba743932-f91a-4634-9ebf-f7b9257d8f8e"),
             "BNU-CABLE-5",
             "Power Cable",
@@ -37,8 +42,8 @@ public class InMemoryStockItemRepository implements StockItemRepository {
             new BigDecimal("18.75"),
             0,
             10
-        ),
-        new StockItem(
+        ));
+        save(new StockItem(
             UUID.fromString("06ba91fa-c0cc-449a-9cd9-7d5355209a03"),
             "BNU-HELMET-10",
             "Safety Helmet",
@@ -46,12 +51,36 @@ public class InMemoryStockItemRepository implements StockItemRepository {
             new BigDecimal("24.90"),
             15,
             12
-        )
-    );
+        ));
+    }
 
     @Override
     public List<StockItem> findAll() {
-        return stockItems;
+        return List.copyOf(stockItems.values());
+    }
+
+    @Override
+    public Optional<StockItem> findById(UUID stockItemId) {
+        return Optional.ofNullable(stockItems.get(stockItemId));
+    }
+
+    @Override
+    public Optional<StockItem> findBySku(String sku) {
+        return stockItems.values().stream()
+            .filter(item -> item.getSku().equalsIgnoreCase(sku))
+            .findFirst();
+    }
+
+    @Override
+    public List<StockItem> findBySupplierId(UUID supplierId) {
+        return stockItems.values().stream()
+            .filter(item -> item.getSupplierId().equals(supplierId))
+            .toList();
+    }
+
+    @Override
+    public StockItem save(StockItem stockItem) {
+        stockItems.put(stockItem.getId(), stockItem);
+        return stockItem;
     }
 }
-
