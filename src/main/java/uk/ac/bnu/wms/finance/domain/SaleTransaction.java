@@ -1,0 +1,23 @@
+package uk.ac.bnu.wms.finance.domain;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+public final class SaleTransaction extends FinancialTransaction {
+
+    public SaleTransaction(UUID id, String description, LocalDate occurredOn, BigDecimal amount) {
+        super(id, description, occurredOn, amount);
+    }
+
+    @Override
+    public BigDecimal signedAmount() {
+        return getAmount();
+    }
+
+    @Override
+    public String transactionType() {
+        return "SALE";
+    }
+}
+
