@@ -27,4 +27,28 @@ class FinanceControllerTest {
             .andExpect(jsonPath("$.purchaseTotal").value(600.00))
             .andExpect(jsonPath("$.netCashPosition").value(525.00));
     }
+
+    @Test
+    void shouldReturnFilteredFinanceSummary() throws Exception {
+        mockMvc.perform(get("/api/finance/summary")
+                .param("from", "2026-03-01")
+                .param("to", "2026-03-10")
+                .param("transactionType", "PURCHASE"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.salesTotal").value(0))
+            .andExpect(jsonPath("$.purchaseTotal").value(600.00))
+            .andExpect(jsonPath("$.netCashPosition").value(-600.00))
+            .andExpect(jsonPath("$.transactionCount").value(2));
+    }
+
+    @Test
+    void shouldReturnFilteredTransactions() throws Exception {
+        mockMvc.perform(get("/api/finance/transactions")
+                .param("from", "2026-03-12")
+                .param("to", "2026-03-12")
+                .param("transactionType", "SALE"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].description").value("Sale to Crown Build UK"))
+            .andExpect(jsonPath("$[0].transactionType").value("SALE"));
+    }
 }
