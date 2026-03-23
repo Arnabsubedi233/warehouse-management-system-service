@@ -10,6 +10,7 @@ import uk.ac.bnu.wms.supplier.application.dto.CreateSupplierRequest;
 import uk.ac.bnu.wms.supplier.application.dto.SupplierResponse;
 import uk.ac.bnu.wms.supplier.application.dto.UpdateSupplierRequest;
 import uk.ac.bnu.wms.supplier.domain.Supplier;
+import uk.ac.bnu.wms.supplier.domain.SupplierPurchaseOrderRepository;
 import uk.ac.bnu.wms.supplier.domain.SupplierRepository;
 
 @Service
@@ -17,10 +18,16 @@ public class SupplierApplicationService {
 
     private final SupplierRepository supplierRepository;
     private final StockItemRepository stockItemRepository;
+    private final SupplierPurchaseOrderRepository purchaseOrderRepository;
 
-    public SupplierApplicationService(SupplierRepository supplierRepository, StockItemRepository stockItemRepository) {
+    public SupplierApplicationService(
+        SupplierRepository supplierRepository,
+        StockItemRepository stockItemRepository,
+        SupplierPurchaseOrderRepository purchaseOrderRepository
+    ) {
         this.supplierRepository = supplierRepository;
         this.stockItemRepository = stockItemRepository;
+        this.purchaseOrderRepository = purchaseOrderRepository;
     }
 
     public List<SupplierResponse> listSuppliers() {
@@ -70,6 +77,9 @@ public class SupplierApplicationService {
         if (!stockItemRepository.findBySupplierId(supplierId).isEmpty()) {
             throw new BusinessRuleViolationException("Cannot delete a supplier that still has stock items");
         }
+        if (!purchaseOrderRepository.findBySupplierId(supplierId).isEmpty()) {
+            throw new BusinessRuleViolationException("Cannot delete a supplier that still has purchase orders");
+        }
         supplierRepository.deleteById(supplierId);
     }
 
@@ -89,4 +99,3 @@ public class SupplierApplicationService {
         );
     }
 }
-

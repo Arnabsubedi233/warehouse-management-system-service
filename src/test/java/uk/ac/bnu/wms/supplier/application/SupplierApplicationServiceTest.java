@@ -8,6 +8,7 @@ import uk.ac.bnu.wms.inventory.infrastructure.InMemoryStockItemRepository;
 import uk.ac.bnu.wms.shared.application.BusinessRuleViolationException;
 import uk.ac.bnu.wms.supplier.application.dto.CreateSupplierRequest;
 import uk.ac.bnu.wms.supplier.application.dto.UpdateSupplierRequest;
+import uk.ac.bnu.wms.supplier.infrastructure.InMemorySupplierPurchaseOrderRepository;
 import uk.ac.bnu.wms.supplier.infrastructure.InMemorySupplierRepository;
 
 class SupplierApplicationServiceTest {
@@ -16,7 +17,8 @@ class SupplierApplicationServiceTest {
     void shouldCreateSupplierAsActive() {
         SupplierApplicationService service = new SupplierApplicationService(
             new InMemorySupplierRepository(),
-            new InMemoryStockItemRepository()
+            new InMemoryStockItemRepository(),
+            new InMemorySupplierPurchaseOrderRepository()
         );
 
         var response = service.createSupplier(new CreateSupplierRequest(
@@ -35,7 +37,8 @@ class SupplierApplicationServiceTest {
     void shouldUpdateSupplierProfileAndStatus() {
         SupplierApplicationService service = new SupplierApplicationService(
             new InMemorySupplierRepository(),
-            new InMemoryStockItemRepository()
+            new InMemoryStockItemRepository(),
+            new InMemorySupplierPurchaseOrderRepository()
         );
 
         var supplierId = service.listSuppliers().getFirst().id();
@@ -57,7 +60,8 @@ class SupplierApplicationServiceTest {
     void shouldRejectDeletingSupplierThatStillOwnsStock() {
         SupplierApplicationService service = new SupplierApplicationService(
             new InMemorySupplierRepository(),
-            new InMemoryStockItemRepository()
+            new InMemoryStockItemRepository(),
+            new InMemorySupplierPurchaseOrderRepository()
         );
 
         var supplierId = service.listSuppliers().getFirst().id();
@@ -65,4 +69,3 @@ class SupplierApplicationServiceTest {
         assertThrows(BusinessRuleViolationException.class, () -> service.deleteSupplier(supplierId));
     }
 }
-
