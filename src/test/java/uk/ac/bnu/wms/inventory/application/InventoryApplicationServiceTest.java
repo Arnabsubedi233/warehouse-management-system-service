@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
+import uk.ac.bnu.wms.finance.infrastructure.InMemoryFinancialTransactionRepository;
 import uk.ac.bnu.wms.inventory.application.dto.CreateStockItemRequest;
 import uk.ac.bnu.wms.inventory.application.dto.ReceiveStockRequest;
 import uk.ac.bnu.wms.inventory.application.dto.UpdateStockItemRequest;
@@ -21,7 +22,8 @@ class InventoryApplicationServiceTest {
         InMemorySupplierRepository supplierRepository = new InMemorySupplierRepository();
         InventoryApplicationService service = new InventoryApplicationService(
             new InMemoryStockItemRepository(),
-            supplierRepository
+            supplierRepository,
+            new InMemoryFinancialTransactionRepository()
         );
 
         var supplierId = supplierRepository.findAll().getFirst().getId();
@@ -45,7 +47,8 @@ class InventoryApplicationServiceTest {
         InMemorySupplierRepository supplierRepository = new InMemorySupplierRepository();
         InventoryApplicationService service = new InventoryApplicationService(
             new InMemoryStockItemRepository(),
-            supplierRepository
+            supplierRepository,
+            new InMemoryFinancialTransactionRepository()
         );
 
         var supplierId = supplierRepository.findAll().getFirst().getId();
@@ -62,9 +65,11 @@ class InventoryApplicationServiceTest {
 
     @Test
     void shouldReceiveStockAndRecalculateStatus() {
+        InMemoryFinancialTransactionRepository financialTransactionRepository = new InMemoryFinancialTransactionRepository();
         InventoryApplicationService service = new InventoryApplicationService(
             new InMemoryStockItemRepository(),
-            new InMemorySupplierRepository()
+            new InMemorySupplierRepository(),
+            financialTransactionRepository
         );
 
         var stockItemId = service.listLowStockAlerts().stream()
@@ -77,6 +82,7 @@ class InventoryApplicationServiceTest {
 
         assertEquals(12, response.quantityOnHand());
         assertEquals(StockStatus.NORMAL, response.status());
+        assertEquals(5, financialTransactionRepository.findAll().size());
     }
 
     @Test
@@ -84,7 +90,8 @@ class InventoryApplicationServiceTest {
         InMemorySupplierRepository supplierRepository = new InMemorySupplierRepository();
         InventoryApplicationService service = new InventoryApplicationService(
             new InMemoryStockItemRepository(),
-            supplierRepository
+            supplierRepository,
+            new InMemoryFinancialTransactionRepository()
         );
 
         var stockItemId = service.listStockItems().getFirst().id();
@@ -106,7 +113,8 @@ class InventoryApplicationServiceTest {
     void shouldRejectUnknownSupplierReference() {
         InventoryApplicationService service = new InventoryApplicationService(
             new InMemoryStockItemRepository(),
-            new InMemorySupplierRepository()
+            new InMemorySupplierRepository(),
+            new InMemoryFinancialTransactionRepository()
         );
 
         assertThrows(ResourceNotFoundException.class, () -> service.createStockItem(new CreateStockItemRequest(

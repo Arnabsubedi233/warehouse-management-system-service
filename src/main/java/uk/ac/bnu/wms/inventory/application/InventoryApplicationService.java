@@ -1,8 +1,12 @@
 package uk.ac.bnu.wms.inventory.application;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import uk.ac.bnu.wms.finance.domain.FinancialTransactionRepository;
+import uk.ac.bnu.wms.finance.domain.PurchaseTransaction;
 import uk.ac.bnu.wms.inventory.application.dto.CreateStockItemRequest;
 import uk.ac.bnu.wms.inventory.application.dto.LowStockAlertResponse;
 import uk.ac.bnu.wms.inventory.application.dto.ReceiveStockRequest;
@@ -21,10 +25,16 @@ public class InventoryApplicationService {
 
     private final StockItemRepository stockItemRepository;
     private final SupplierRepository supplierRepository;
+    private final FinancialTransactionRepository financialTransactionRepository;
 
-    public InventoryApplicationService(StockItemRepository stockItemRepository, SupplierRepository supplierRepository) {
+    public InventoryApplicationService(
+        StockItemRepository stockItemRepository,
+        SupplierRepository supplierRepository,
+        FinancialTransactionRepository financialTransactionRepository
+    ) {
         this.stockItemRepository = stockItemRepository;
         this.supplierRepository = supplierRepository;
+        this.financialTransactionRepository = financialTransactionRepository;
     }
 
     public List<StockItemResponse> listStockItems() {
@@ -89,7 +99,14 @@ public class InventoryApplicationService {
     public StockItemResponse receiveStock(UUID stockItemId, ReceiveStockRequest request) {
         StockItem stockItem = findStockItem(stockItemId);
         stockItem.receiveStock(request.quantity());
-        return toResponse(stockItemRepository.save(stockItem));
+        StockItem savedStockItem = stockItemRepository.save(stockItem);
+        financialTransactionRepository.save(new PurchaseTransaction(
+            UUID.randomUUID(),
+            "Stock receipt for " + savedStockItem.getName(),
+            LocalDate.now(),
+            savedStockItem.getUnitCost().multiply(BigDecimal.valueOf(request.quantity()))
+        ));
+        return toResponse(savedStockItem);
     }
 
     private StockItem findStockItem(UUID stockItemId) {
@@ -117,4 +134,3 @@ public class InventoryApplicationService {
         );
     }
 }
-

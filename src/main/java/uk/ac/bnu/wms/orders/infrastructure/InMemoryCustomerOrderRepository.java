@@ -1,7 +1,10 @@
 package uk.ac.bnu.wms.orders.infrastructure;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
 import uk.ac.bnu.wms.orders.domain.CustomerOrder;
@@ -12,8 +15,10 @@ import uk.ac.bnu.wms.orders.domain.OrderStatus;
 @Repository
 public class InMemoryCustomerOrderRepository implements CustomerOrderRepository {
 
-    private final List<CustomerOrder> orders = List.of(
-        new CustomerOrder(
+    private final Map<UUID, CustomerOrder> orders = new LinkedHashMap<>();
+
+    public InMemoryCustomerOrderRepository() {
+        save(new CustomerOrder(
             UUID.fromString("8fb8308d-8614-48bb-bde2-c1ca4cd7d422"),
             "Horizon Logistics",
             OrderStatus.DRAFT,
@@ -31,8 +36,8 @@ public class InMemoryCustomerOrderRepository implements CustomerOrderRepository 
                     new BigDecimal("12.00")
                 )
             )
-        ),
-        new CustomerOrder(
+        ));
+        save(new CustomerOrder(
             UUID.fromString("490b31b1-70a4-48e7-9a0d-290f97db7d4c"),
             "Crown Build UK",
             OrderStatus.CONFIRMED,
@@ -44,14 +49,14 @@ public class InMemoryCustomerOrderRepository implements CustomerOrderRepository 
                     new BigDecimal("35.00")
                 ),
                 new OrderLine(
-                    UUID.fromString("ba743932-f91a-4634-9ebf-f7b9257d8f8e"),
-                    "Power Cable",
+                    UUID.fromString("df98a7fa-6868-4f6a-9b82-cdfef5b24071"),
+                    "Safety Gloves",
                     10,
                     new BigDecimal("25.00")
                 )
             )
-        ),
-        new CustomerOrder(
+        ));
+        save(new CustomerOrder(
             UUID.fromString("8b268fd4-c4ee-422d-a2a2-dc6809d272ce"),
             "Metro Facilities",
             OrderStatus.FULFILLED,
@@ -63,12 +68,22 @@ public class InMemoryCustomerOrderRepository implements CustomerOrderRepository 
                     new BigDecimal("12.50")
                 )
             )
-        )
-    );
+        ));
+    }
 
     @Override
     public List<CustomerOrder> findAll() {
-        return orders;
+        return List.copyOf(orders.values());
+    }
+
+    @Override
+    public Optional<CustomerOrder> findById(UUID orderId) {
+        return Optional.ofNullable(orders.get(orderId));
+    }
+
+    @Override
+    public CustomerOrder save(CustomerOrder customerOrder) {
+        orders.put(customerOrder.getId(), customerOrder);
+        return customerOrder;
     }
 }
-
